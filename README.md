@@ -23,7 +23,7 @@ Google is still involved in finding and naming your location for now; [Privacy](
 - **Jumua on Fridays**: its own reminder (30 minutes before by default) and its own silence.
 - **Time corrections**: move a prayer up to 30 minutes either way to match your mosque, seeing today's time change as you do, and the Hijri date up to 2 days.
 - **Countdown and calendar**: the next prayer, Hijri and Gregorian dates, any day you pick, saved places.
-- **Qibla finder**: the bearing to the Kaaba from your place, with the distance, right on Home. Tap the card or the compass button in the bottom bar for a live compass corrected to true north — turn until the marker reaches the top.
+- **Qibla finder**: the bearing to the Kaaba from your place, with the distance. Tap the compass button in the bottom bar for a live compass corrected to true north — turn until the marker reaches the top.
 - **Arabic and English**, right to left in Arabic, with a design inspired by [Wonderous](https://wonderous.app).
 
 ## Documentation

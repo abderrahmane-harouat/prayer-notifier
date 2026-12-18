@@ -14,21 +14,15 @@ import android.os.Looper
 import android.view.Surface
 import android.view.WindowManager
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -47,9 +41,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -60,9 +52,6 @@ import com.example.prayernotifier.data.qibla.Qibla
 import com.example.prayernotifier.ui.components.EyebrowLabel
 import com.example.prayernotifier.ui.theme.WonderAccent1
 import com.example.prayernotifier.ui.theme.WonderAccent2
-import com.example.prayernotifier.ui.theme.WonderCorners
-import com.example.prayernotifier.ui.theme.WonderGreyMedium
-import com.example.prayernotifier.ui.theme.WonderGreyStrong
 import com.example.prayernotifier.ui.theme.WonderOffWhite
 import com.example.prayernotifier.ui.theme.WonderSpacing
 import java.util.Locale
@@ -373,63 +362,6 @@ private fun DrawScope.drawQiblaDial(
 private fun Color.toArgbCompat(): Int = android.graphics.Color.argb(
     (alpha * 255).roundToInt(), (red * 255).roundToInt(), (green * 255).roundToInt(), (blue * 255).roundToInt()
 )
-
-/**
- * Home's qibla row: a small north-up dial with the bearing, the cardinal
- * point and the distance to the Kaaba. Tapping opens [QiblaSheetContent].
- */
-@Composable
-fun QiblaCard(
-    bearingDegrees: Double,
-    distanceKm: Double,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val bearing = bearingText(bearingDegrees)
-    val openLabel = stringResource(R.string.qibla_open_finder)
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClickLabel = openLabel, onClick = onClick),
-        shape = RoundedCornerShape(WonderCorners.card),
-        color = WonderGreyStrong,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = WonderSpacing.x24, vertical = WonderSpacing.x16),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            QiblaDial(
-                bearingDegrees = bearingDegrees,
-                headingDegrees = 0f,
-                modifier = Modifier.size(64.dp),
-                showCardinals = false,
-            )
-            Spacer(Modifier.width(WonderSpacing.x16))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.qibla).uppercase(),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = WonderAccent2,
-                )
-                Text(
-                    text = bearing,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = WonderOffWhite,
-                )
-                Text(
-                    text = stringResource(R.string.qibla_distance, formatDistanceKm(distanceKm)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = WonderAccent2,
-                )
-            }
-            Icon(
-                painter = painterResource(R.drawable.ph_caret_right_light),
-                contentDescription = null,
-                tint = WonderGreyMedium,
-            )
-        }
-    }
-}
 
 /**
  * The full-screen qibla finder (the content of Home's bottom sheet): the

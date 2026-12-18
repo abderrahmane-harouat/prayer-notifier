@@ -104,7 +104,6 @@ import com.example.prayernotifier.data.LocalUiGraph
 import com.example.prayernotifier.data.PrayerMath
 import com.example.prayernotifier.data.calculation.PrayerCalculator
 import com.example.prayernotifier.data.persistence.PrayerNotificationSettings
-import com.example.prayernotifier.data.qibla.Qibla
 import com.example.prayernotifier.i18n.prayerNameRes
 import com.example.prayernotifier.ui.components.ArchShape
 import com.example.prayernotifier.ui.components.CircleButton
@@ -116,7 +115,6 @@ import com.example.prayernotifier.ui.components.WonderDivider
 import com.example.prayernotifier.ui.components.WonderEmptyState
 import com.example.prayernotifier.ui.components.WonderPrimaryButton
 import com.example.prayernotifier.ui.components.WonderTextButton
-import com.example.prayernotifier.ui.qibla.QiblaCard
 import com.example.prayernotifier.ui.qibla.QiblaSheetContent
 import com.example.prayernotifier.ui.theme.WonderAccent1
 import com.example.prayernotifier.ui.theme.WonderAccent2
@@ -620,20 +618,6 @@ private fun HomeContent(
                     gregorianLine = state.selectedDate.format(longDate),
                     onPickDate = onPickDate
                 )
-            }
-
-            // The qibla for this place, right under the hero: the bearing
-            // at a glance, the live compass one tap away.
-            val qiblaLatitude = state.latitude
-            val qiblaLongitude = state.longitude
-            if (qiblaLatitude != null && qiblaLongitude != null) {
-                item {
-                    QiblaCard(
-                        bearingDegrees = Qibla.bearingDegrees(qiblaLatitude, qiblaLongitude),
-                        distanceKm = Qibla.distanceKm(qiblaLatitude, qiblaLongitude),
-                        onClick = onQibla
-                    )
-                }
             }
 
             item {
