@@ -2,6 +2,11 @@
 
 [← README](README.md) · [العربية](CHANGELOG.ar.md)
 
+## 0.4.0
+
+- Qibla finder: the bearing to the Kaaba and the distance from your place, on Home. Tap the card or the new compass button in the bottom bar for a live compass, corrected to true north, with turn guidance until you face the qibla.
+- When compass accuracy is low, the finder tells you to wave the phone in a figure-8 to calibrate it.
+
 ## 0.3.4
 
 - Home moves to the new day at midnight and when you come back to the app, unless you picked another date.
