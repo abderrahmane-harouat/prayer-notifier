@@ -2,6 +2,10 @@
 
 [← README](README.md) · [العربية](CHANGELOG.ar.md)
 
+## 0.4.1
+
+- The Qibla card is removed from Home. The finder is now only behind the compass button in the bottom bar.
+
 ## 0.4.0
 
 - Qibla finder: the bearing to the Kaaba and the distance from your place, on Home. Tap the card or the new compass button in the bottom bar for a live compass, corrected to true north, with turn guidance until you face the qibla.
