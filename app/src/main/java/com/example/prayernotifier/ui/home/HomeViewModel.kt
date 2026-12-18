@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.prayernotifier.data.PrayerDay
 import com.example.prayernotifier.data.UiGraph
+import com.example.prayernotifier.data.location.CityPlace
 import com.example.prayernotifier.data.location.CurrentLocation
 import com.example.prayernotifier.data.location.LocationException
 import com.example.prayernotifier.data.location.SavedLocation
@@ -149,6 +150,40 @@ class HomeViewModel(private val graph: UiGraph) : ViewModel() {
     }
 
     fun refreshLocation() = changePlace { obtainFreshLocation() }
+
+    /**
+     * Stops a GPS fix in progress (the "Looking for GPS" cancel button).
+     * With times already on screen they simply stay; on first run the
+     * no-fix error (with manual place entry) takes over.
+     */
+    fun cancelLocating() {
+        placeJob?.cancel()
+        placeJob = null
+        _state.update {
+            if (it.days.isEmpty()) {
+                it.copy(
+                    loading = false,
+                    locating = false,
+                    error = HomeError.LocationRequired(LocationCause.NoFix),
+                )
+            } else {
+                it.copy(locating = false)
+            }
+        }
+    }
+
+    /** Searches the bundled offline city list (manual place entry). */
+    suspend fun searchPlaces(query: String): List<CityPlace> =
+        withContext(Dispatchers.IO) { graph.locationService.searchPlaces(query) }
+
+    /** Adds a place by hand (city search or typed coordinates) and shows it. */
+    fun addManualPlace(latitude: Double, longitude: Double) = changePlace {
+        _state.update { it.copy(error = null) }
+        val place = withContext(Dispatchers.IO) {
+            graph.locationService.addManualPlace(latitude, longitude)
+        }
+        show(place, toToday = true)
+    }
 
     fun selectDate(date: LocalDate) {
         val before = _state.value.selectedDate

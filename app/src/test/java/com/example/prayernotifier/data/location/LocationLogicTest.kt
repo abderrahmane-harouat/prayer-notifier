@@ -40,16 +40,77 @@ class LocationListOpsTest {
     }
 }
 
-class PickPlaceNameTest {
+class ParseCoordinatesTest {
 
     @Test
-    fun `prefers locality then admin area then country then feature`() {
-        assertEquals("Mecca", pickPlaceName("Mecca", "Makkah", "Saudi Arabia", "X"))
-        assertEquals("Makkah", pickPlaceName(null, "Makkah", "Saudi Arabia", "X"))
-        assertEquals("Makkah", pickPlaceName("  ", "Makkah", "Saudi Arabia", "X"))
-        assertEquals("Saudi Arabia", pickPlaceName(null, null, "Saudi Arabia", "X"))
-        assertEquals("X", pickPlaceName(null, null, null, "X"))
-        assertNull(pickPlaceName(null, null, null, null))
-        assertNull(pickPlaceName("", " ", null, ""))
+    fun `parses comma and space separated coordinates`() {
+        assertEquals(LatLng(36.75, 3.06), parseCoordinates("36.75, 3.06"))
+        assertEquals(LatLng(36.75, 3.06), parseCoordinates("36.75,3.06"))
+        assertEquals(LatLng(-33.8688, 151.2093), parseCoordinates(" -33.8688 151.2093 "))
+    }
+
+    @Test
+    fun `rejects out of range and malformed input`() {
+        assertNull(parseCoordinates("91, 0"))
+        assertNull(parseCoordinates("0, 181"))
+        assertNull(parseCoordinates("Algiers"))
+        assertNull(parseCoordinates(""))
+        assertNull(parseCoordinates("36.75"))
+    }
+}
+
+class CityIndexTest {
+
+    private val cities = listOf(
+        CityPlace("Algiers", "Algiers", "الجزائر", 36.75, 3.06, "DZ", "Africa/Algiers", population = 2_364_230),
+        CityPlace("Algiersville", "Algiersville", "", 39.0, -85.0, "US", "America/Indiana/Indianapolis", population = 500),
+        CityPlace("Makkah", "Makkah", "مكة", 21.42, 39.82, "SA", "Asia/Riyadh", population = 1_578_722),
+        CityPlace("Sant Julià de Lòria", "Sant Julia de Loria", "", 42.55, 1.53, "AD", "Europe/Andorra", population = 9_000),
+    )
+    private val index = CityIndex(cities)
+
+    @Test
+    fun `nearest picks the closest city`() {
+        assertEquals("Algiers", index.nearest(36.8, 3.1)?.name)
+        assertEquals("Makkah", index.nearest(21.4, 39.8)?.name)
+        assertNull(CityIndex(emptyList()).nearest(0.0, 0.0))
+    }
+
+    @Test
+    fun `search ranks exact before prefix, population breaks ties`() {
+        val results = index.search("algiers")
+        assertEquals(listOf("Algiers", "Algiersville"), results.map { it.name })
+    }
+
+    @Test
+    fun `search matches ASCII-folded and Arabic names`() {
+        assertEquals("Sant Julià de Lòria", index.search("sant julia").single().name)
+        assertEquals("Makkah", index.search("مكة").single().name)
+        assertEquals("Algiers", index.search("الجزائر").single().name)
+    }
+
+    @Test
+    fun `display name prefers Arabic only when asked and known`() {
+        val algiers = cities[0]
+        assertEquals("الجزائر", algiers.displayName(arabic = true))
+        assertEquals("Algiers", algiers.displayName(arabic = false))
+        assertEquals("Algiersville", cities[1].displayName(arabic = true))
+    }
+}
+
+class GpsFreshnessTest {
+
+    @Test
+    fun `fresh within the window, stale beyond it`() {
+        assertTrue(GpsPositionProvider.isFreshFix(1_000L, 1_000L + 59_999L))
+        assertTrue(GpsPositionProvider.isFreshFix(1_000L, 1_000L + 60_000L))
+        assertFalse(GpsPositionProvider.isFreshFix(1_000L, 1_000L + 60_001L))
+    }
+
+    @Test
+    fun `solar zone offset follows longitude`() {
+        assertEquals("+03:00", offsetZoneId(45.0))
+        assertEquals("-05:00", offsetZoneId(-74.0))
+        assertEquals("Z", offsetZoneId(0.0))
     }
 }

@@ -351,6 +351,13 @@ fun SettingsScreen(visible: Boolean, onBack: () -> Unit) {
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
+                    Text(
+                        text = stringResource(R.string.geonames_attribution),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = WonderCaption,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     // The Thmanyah files are optional (git-ignored); credit
                     // them only in builds that actually bundle them.
                     if (thmanyahAvailable(context)) {

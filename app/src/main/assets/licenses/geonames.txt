@@ -1,0 +1,10 @@
+GeoNames cities5000 (https://www.geonames.org), trimmed in the app to
+name (including Arabic alternate names where GeoNames has them), ASCII
+name, coordinates, country code, IANA time zone and population, bundled
+as assets/cities5000.tsv.gz for offline place naming and search.
+
+Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+You are free to share and adapt the GeoNames data, provided you give
+appropriate credit. The app also credits GeoNames in Settings.

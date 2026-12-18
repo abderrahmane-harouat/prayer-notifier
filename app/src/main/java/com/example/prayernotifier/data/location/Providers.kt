@@ -5,14 +5,6 @@ interface PositionProvider {
     suspend fun currentFix(): PositionOutcome
 }
 
-/** What reverse geocoding found; either part may be missing. */
-data class GeocodedPlace(val name: String?, val countryCode: String?)
-
-/** Reverse-geocodes coords. Returns null when unavailable (often offline). */
-interface GeocodeProvider {
-    suspend fun lookup(latitude: Double, longitude: Double): GeocodedPlace?
-}
-
 /**
  * Where the phone itself is, known without the internet: the country of
  * the mobile network or, failing that, of the time zone. Valid for a fresh
@@ -23,17 +15,16 @@ interface DeviceRegion {
     fun timeZone(): String
 }
 
+private val COORDINATES_REGEX = Regex("""(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)""")
+
 /**
- * Picks the most relevant place name, mirroring the Flutter fallback chain:
- * locality (city) → administrative area → country → feature name.
- * Pure function so the chain is unit-testable without Android's Geocoder.
+ * Parses manually entered coordinates: "36.75, 3.06", "36.75,3.06" or
+ * "36.75 3.06". Returns null outside the valid ranges.
  */
-fun pickPlaceName(
-    locality: String?,
-    administrativeArea: String?,
-    country: String?,
-    featureName: String?
-): String? = locality?.takeIf { it.isNotBlank() }
-    ?: administrativeArea?.takeIf { it.isNotBlank() }
-    ?: country?.takeIf { it.isNotBlank() }
-    ?: featureName?.takeIf { it.isNotBlank() }
+fun parseCoordinates(text: String): LatLng? {
+    val match = COORDINATES_REGEX.matchEntire(text.trim()) ?: return null
+    val latitude = match.groupValues[1].toDoubleOrNull() ?: return null
+    val longitude = match.groupValues[2].toDoubleOrNull() ?: return null
+    if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return null
+    return LatLng(latitude, longitude)
+}

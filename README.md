@@ -4,7 +4,7 @@
 
 A privacy-first prayer times app for Android. Prayer times are calculated on your phone from the sun's position, so it works offline for any date, and the app has no internet permission at all. A reminder before each prayer, Do Not Disturb during prayer, and Jumua on Fridays, in Arabic and English. No ads, no analytics, no tracking.
 
-Google is still involved in finding and naming your location for now; [Privacy](docs/privacy.md) says exactly how, and how to avoid it, and [TODO](TODO.md#privacy) has the plan to remove it.
+Finding and naming your place needs no Google and no internet: GPS comes from Android itself and names from a bundled city list; [Privacy](docs/privacy.md) explains exactly what stays on the phone.
 
 <p>
   <img src="docs/screenshots/home_en.png" width="160" alt="Home screen: next prayer, countdown and today's prayers" />
@@ -31,10 +31,10 @@ Google is still involved in finding and naming your location for now; [Privacy](
 | Document | What's in it |
 |---|---|
 | [How it works](docs/how-it-works.md) | Every feature in detail, the calculation and methods by country, reminders, Do Not Disturb, Jumua, permissions |
-| [Privacy](docs/privacy.md) | What never leaves the phone, where Google is still involved, how to share less today |
+| [Privacy](docs/privacy.md) | What never leaves the phone, and how location works with no Google involved |
 | [Development](docs/development.md) | Building, signed releases, test commands, the multi-day simulation, project structure, the optional Arabic font |
 | [Changelog](CHANGELOG.md) | What changed in each version |
-| [TODO](TODO.md) | Planned work, starting with removing Google services |
+| [TODO](TODO.md) | Planned work and remaining follow-ups |
 
 ## Quick start
 
@@ -50,6 +50,7 @@ Needs JDK 17–21 and Android SDK 36. The app runs on Android 8.0 and later; Do 
 ## Credits
 
 - Prayer time calculation: [Adhan](https://github.com/batoulapps/adhan-java) by Batoul Apps (MIT); method parameters from the [Aladhan API](https://aladhan.com/prayer-times-api)
+- Place names, countries and time zones: [GeoNames](https://www.geonames.org) `cities5000` (CC BY 4.0), trimmed and bundled in the app
 - Design inspiration: [Wonderous](https://wonderous.app) by gskinner
 - Icons: [Phosphor Icons](https://phosphoricons.com) (MIT)
 - Fonts (SIL Open Font License): [Yeseva One](https://fonts.google.com/specimen/Yeseva+One), [Tenor Sans](https://fonts.google.com/specimen/Tenor+Sans), [Raleway](https://fonts.google.com/specimen/Raleway), [Amiri](https://fonts.google.com/specimen/Amiri)

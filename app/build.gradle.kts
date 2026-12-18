@@ -107,8 +107,8 @@ dependencies {
     implementation("com.batoulapps.adhan:adhan:1.2.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
-    implementation("com.google.android.gms:play-services-location:21.3.0")
+    // No Google Play services anywhere: location comes from Android's own
+    // LocationManager GPS, places from the bundled GeoNames city list.
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("androidx.test:core:1.6.1")

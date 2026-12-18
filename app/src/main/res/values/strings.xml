@@ -60,7 +60,7 @@
     <string name="location_services_off_desc">Turn on device location to load prayer times for your area.</string>
     <string name="turn_on_location">Turn on location</string>
     <string name="no_fix_title">Can\'t get a fix</string>
-    <string name="no_fix_desc">No GPS fix right now. On an emulator, set a location in the extended controls (⋯ → Location).</string>
+    <string name="no_fix_desc">No GPS fix right now. Near a window or outside is faster — or add a place manually below. On an emulator, set a location in the extended controls (⋯ → Location).</string>
     <string name="saved_places">Saved places</string>
     <string name="something_wrong">Something went wrong</string>
     <string name="unknown_error">Unknown error</string>
@@ -77,6 +77,14 @@
     <string name="no_saved_places">No saved places yet.</string>
     <string name="place_n">Place %1$s</string>
     <string name="use_current_location">Use current location</string>
+    <string name="gps_locating_hint">GPS can take up to a minute indoors. Near a window or outside is faster — or cancel and add the place manually from Places below.</string>
+    <string name="cancel_locating">Cancel</string>
+    <string name="add_place_manually">Add a place manually</string>
+    <string name="search_places_label">Search a city or enter coordinates</string>
+    <string name="search_places_hint">e.g. Algiers, or 36.75, 3.06. No location permission or internet needed — places come from the bundled city list.</string>
+    <string name="no_places_found">No place found.</string>
+    <string name="add_coordinates">Use these coordinates</string>
+    <string name="geonames_attribution">Place names: GeoNames (CC BY 4.0)</string>
 
     <!-- Qibla finder -->
     <string name="qibla">Qibla</string>

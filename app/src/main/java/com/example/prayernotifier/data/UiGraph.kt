@@ -6,8 +6,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import com.example.prayernotifier.data.location.AndroidDeviceRegion
-import com.example.prayernotifier.data.location.AndroidGeocoderProvider
-import com.example.prayernotifier.data.location.FusedPositionProvider
+import com.example.prayernotifier.data.location.BundledPlaceCatalog
+import com.example.prayernotifier.data.location.GpsPositionProvider
 import com.example.prayernotifier.data.location.LocationService
 import com.example.prayernotifier.data.location.PrefsLocationStorage
 import com.example.prayernotifier.data.notifications.DoNotDisturbSilencer
@@ -30,8 +30,8 @@ class UiGraph private constructor(app: Context) {
     private val settingsPrefs = PrefsKeyValueStore(context, "prayer_notifier_settings")
     val settingsStore = SettingsStore(settingsPrefs)
     val locationService = LocationService(
-        FusedPositionProvider(context),
-        AndroidGeocoderProvider(context),
+        GpsPositionProvider(context),
+        BundledPlaceCatalog(context),
         PrefsLocationStorage(context),
         region
     )

@@ -7,8 +7,8 @@ import com.example.prayernotifier.data.PrayerMath
 import com.example.prayernotifier.data.PrayerTimesRepository
 import com.example.prayernotifier.data.location.CurrentLocation
 import com.example.prayernotifier.data.location.DeviceRegion
-import com.example.prayernotifier.data.location.GeocodeProvider
-import com.example.prayernotifier.data.location.GeocodedPlace
+import com.example.prayernotifier.data.location.CityPlace
+import com.example.prayernotifier.data.location.PlaceCatalog
 import com.example.prayernotifier.data.location.InMemoryLocationStorage
 import com.example.prayernotifier.data.location.LocationService
 import com.example.prayernotifier.data.location.PositionOutcome
@@ -130,7 +130,7 @@ class MultiDaySimulationTest {
         val log = mutableListOf<Event>()
         val silencer = RecordingSilencer(clock, log)
         val handler = PrayerAlarmHandler(
-            LocationService(NoPositions, NoGeocoder, storage, FixedRegion(place)),
+            LocationService(NoPositions, NoPlaces, storage, FixedRegion(place)),
             prayerTimes,
             settingsStore,
             ExactAlarmScheduler(ApplicationProvider.getApplicationContext(), alarms, canScheduleExactAlarms = { true }),
@@ -330,8 +330,9 @@ class MultiDaySimulationTest {
         override suspend fun currentFix() = PositionOutcome.NoFix
     }
 
-    private object NoGeocoder : GeocodeProvider {
-        override suspend fun lookup(latitude: Double, longitude: Double): GeocodedPlace? = null
+    private object NoPlaces : PlaceCatalog {
+        override suspend fun nearest(latitude: Double, longitude: Double): CityPlace? = null
+        override suspend fun search(query: String, limit: Int): List<CityPlace> = emptyList()
     }
 
     private class FixedRegion(private val place: Place) : DeviceRegion {

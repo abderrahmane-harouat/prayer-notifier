@@ -9,7 +9,6 @@ import android.location.LocationManager
 import android.net.Uri
 import android.provider.Settings as SystemSettings
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.EaseOutCubic
@@ -35,10 +34,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -47,6 +49,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
@@ -65,6 +69,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -102,6 +107,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.prayernotifier.R
 import com.example.prayernotifier.data.LocalUiGraph
 import com.example.prayernotifier.data.PrayerMath
+import com.example.prayernotifier.data.location.CityPlace
+import com.example.prayernotifier.data.location.coordinateLabel
+import com.example.prayernotifier.data.location.parseCoordinates
 import com.example.prayernotifier.data.calculation.PrayerCalculator
 import com.example.prayernotifier.data.persistence.PrayerNotificationSettings
 import com.example.prayernotifier.i18n.prayerNameRes
@@ -125,11 +133,6 @@ import com.example.prayernotifier.ui.theme.WonderGreyStrong
 import com.example.prayernotifier.ui.theme.WonderOffWhite
 import com.example.prayernotifier.ui.theme.WonderSpacing
 import com.example.prayernotifier.ui.theme.WonderWhite
-import com.google.android.gms.common.api.ResolvableApiException
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.LocationSettingsRequest
-import com.google.android.gms.location.Priority
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -212,35 +215,20 @@ fun HomeScreen(visible: Boolean, onOpenSettings: () -> Unit) {
         )
     }
 
-    // "Turn on device location?" — Google Play services' in-app dialog, so
-    // switching location on never means leaving the app.
-    val locationSettingsLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartIntentSenderForResult()
-    ) { result ->
-        locationDialogOpen = false
-        if (result.resultCode == Activity.RESULT_OK) vm.refreshLocation()
-    }
+    // "Turn on device location?" — a short in-app explanation first, then
+    // Android's own location settings. (Play services' dialog is gone: the
+    // app no longer depends on Google for anything.)
+    var showLocationSettingsRationale by remember { mutableStateOf(false) }
 
     fun turnOnLocation() {
-        val request = LocationSettingsRequest.Builder()
-            .addLocationRequest(LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 10_000L).build())
-            .setAlwaysShow(true)
-            .build()
-        locationDialogOpen = true
-        LocationServices.getSettingsClient(context).checkLocationSettings(request)
-            .addOnSuccessListener {
-                locationDialogOpen = false
-                vm.refreshLocation()
+        when {
+            !hasLocationPermission(context) -> askLocationPermission()
+            isLocationOn(context) -> vm.refreshLocation()
+            else -> {
+                locationDialogOpen = true
+                showLocationSettingsRationale = true
             }
-            .addOnFailureListener { e ->
-                if (e is ResolvableApiException) {
-                    locationSettingsLauncher.launch(IntentSenderRequest.Builder(e.resolution).build())
-                } else {
-                    // No Play services dialog available on this device.
-                    locationDialogOpen = false
-                    openLocationSettings(context)
-                }
-            }
+        }
     }
 
     /** "Use current location" and every retry: permission, then location on, then fix. */
@@ -353,7 +341,8 @@ fun HomeScreen(visible: Boolean, onOpenSettings: () -> Unit) {
                     onShareLocation = { requestLocation() },
                     onOpenAppSettings = { openAppSettings(context) },
                     onOpenLocationSettings = { turnOnLocation() },
-                    onRetry = { vm.retry() }
+                    onRetry = { vm.retry() },
+                    onAddManualPlace = { showPlaces = true }
                 )
             day == null -> LoadingState()
             else -> HomeContent(
@@ -440,6 +429,33 @@ fun HomeScreen(visible: Boolean, onOpenSettings: () -> Unit) {
         }
     }
 
+    if (showLocationSettingsRationale) {
+        AlertDialog(
+            onDismissRequest = {
+                showLocationSettingsRationale = false
+                locationDialogOpen = false
+            },
+            title = { Text(stringResource(R.string.location_services_off_title)) },
+            text = { Text(stringResource(R.string.location_services_off_desc)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showLocationSettingsRationale = false
+                    locationDialogOpen = false
+                    openLocationSettings(context)
+                }) { Text(stringResource(R.string.open_settings)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showLocationSettingsRationale = false
+                    locationDialogOpen = false
+                }) { Text(stringResource(R.string.cancel)) }
+            },
+            containerColor = WonderGreyStrong,
+            titleContentColor = WonderOffWhite,
+            textContentColor = WonderAccent2,
+        )
+    }
+
 }
 
 /** Menu circle top-left over the art; no bar surface. */
@@ -472,7 +488,8 @@ private fun HomeErrorState(
     onShareLocation: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenLocationSettings: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onAddManualPlace: () -> Unit = {}
 ) {
     Column(
         Modifier
@@ -521,6 +538,8 @@ private fun HomeErrorState(
                     )
                     Spacer(Modifier.height(WonderSpacing.x32))
                     WonderPrimaryButton(text = stringResource(R.string.try_again), onClick = onShareLocation)
+                    Spacer(Modifier.height(WonderSpacing.x8))
+                    WonderTextButton(text = stringResource(R.string.add_place_manually), onClick = onAddManualPlace)
                 }
             }
             is HomeError.LoadFailed -> {
@@ -616,6 +635,8 @@ private fun HomeContent(
                     },
                     hijriLine = hijri,
                     gregorianLine = state.selectedDate.format(longDate),
+                    locating = state.locating,
+                    onCancelLocating = { vm.cancelLocating() },
                     onPickDate = onPickDate
                 )
             }
@@ -675,6 +696,49 @@ private fun HomeContent(
 }
 
 /**
+ * While a GPS fix is being sought: how long it has been running, what to
+ * do meanwhile, and a way to stop. GPS alone can take a minute indoors.
+ */
+@Composable
+private fun LocatingHint(onCancel: () -> Unit) {
+    var seconds by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            seconds++
+        }
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                color = WonderAccent1,
+                strokeWidth = 2.dp,
+            )
+            Spacer(Modifier.width(WonderSpacing.x8))
+            Text(
+                text = "${stringResource(R.string.locating)} ${seconds}s",
+                style = MaterialTheme.typography.bodyMedium,
+                color = WonderOffWhite,
+            )
+        }
+        Spacer(Modifier.height(WonderSpacing.x8))
+        Text(
+            text = stringResource(R.string.gps_locating_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = WonderAccent2,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = WonderSpacing.x16),
+        )
+        WonderTextButton(
+            text = stringResource(R.string.cancel_locating),
+            onClick = onCancel,
+            modifier = Modifier.padding(horizontal = WonderSpacing.x48),
+        )
+    }
+}
+
+/**
  * Editorial hero: arch illustration with the prayer name in Yeseva One
  * sinking into it, the location as an eyebrow between rules, countdown,
  * compass ornament, then the date as the quiet bold line.
@@ -687,6 +751,8 @@ private fun Hero(
     countdown: String?,
     hijriLine: String,
     gregorianLine: String,
+    locating: Boolean = false,
+    onCancelLocating: () -> Unit = {},
     onPickDate: () -> Unit
 ) {
     Column(
@@ -717,6 +783,10 @@ private fun Hero(
         }
         Spacer(Modifier.height(WonderSpacing.x16))
         EyebrowLabel(text = locationLine)
+        if (locating) {
+            Spacer(Modifier.height(WonderSpacing.x8))
+            LocatingHint(onCancel = onCancelLocating)
+        }
         if (countdown != null) {
             Spacer(Modifier.height(WonderSpacing.x8))
             Text(
@@ -914,6 +984,7 @@ private fun SavedPlacesSheet(
     Column(
         Modifier
             .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
             .padding(bottom = WonderSpacing.x24)
     ) {
         Text(
@@ -924,6 +995,84 @@ private fun SavedPlacesSheet(
             modifier = Modifier.fillMaxWidth().padding(vertical = WonderSpacing.x8)
         )
         OrnamentDivider(Modifier.padding(horizontal = WonderSpacing.x48, vertical = WonderSpacing.x8))
+
+        // Add a place by hand: search the bundled offline city list, or
+        // type coordinates. No location permission, no internet, no Google.
+        var query by remember { mutableStateOf("") }
+        val trimmedQuery = query.trim()
+        val typedCoordinates = remember(trimmedQuery) { parseCoordinates(trimmedQuery) }
+        val searchResults by produceState<List<CityPlace>>(emptyList(), trimmedQuery) {
+            if (trimmedQuery.isBlank()) {
+                value = emptyList()
+            } else {
+                delay(150)
+                value = runCatching { vm.searchPlaces(trimmedQuery) }.getOrDefault(emptyList())
+            }
+        }
+        val sheetLocale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.ENGLISH
+        val sheetIsArabic = sheetLocale.language == "ar"
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text(stringResource(R.string.search_places_label)) },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = WonderSpacing.x24)
+                .padding(top = WonderSpacing.x8),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = WonderAccent1,
+                unfocusedBorderColor = WonderGreyMedium,
+                focusedTextColor = WonderOffWhite,
+                unfocusedTextColor = WonderOffWhite,
+                cursorColor = WonderAccent1,
+                focusedLabelColor = WonderAccent2,
+                unfocusedLabelColor = WonderAccent2,
+            ),
+        )
+        Text(
+            text = stringResource(R.string.search_places_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = WonderAccent2,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = WonderSpacing.x24, vertical = WonderSpacing.x8),
+        )
+        if (typedCoordinates != null) {
+            MetaRow(
+                label = stringResource(R.string.add_coordinates),
+                value = coordinateLabel(typedCoordinates.latitude, typedCoordinates.longitude),
+                onClick = {
+                    vm.addManualPlace(typedCoordinates.latitude, typedCoordinates.longitude)
+                    onSelect()
+                },
+            )
+            WonderDivider()
+        } else if (trimmedQuery.isNotBlank()) {
+            if (searchResults.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.no_places_found),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WonderAccent2,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = WonderSpacing.x24, vertical = WonderSpacing.x8),
+                )
+            } else {
+                searchResults.forEachIndexed { index, city ->
+                    MetaRow(
+                        label = city.displayName(sheetIsArabic),
+                        value = listOfNotNull(city.countryCode, city.timeZone).joinToString(" · "),
+                        onClick = {
+                            vm.addManualPlace(city.latitude, city.longitude)
+                            onSelect()
+                        },
+                    )
+                    if (index < searchResults.lastIndex) WonderDivider()
+                }
+            }
+        }
         if (state.savedLocations.isEmpty()) {
             Text(
                 text = stringResource(R.string.no_saved_places),

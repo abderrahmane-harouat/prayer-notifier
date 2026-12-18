@@ -6,8 +6,8 @@ import com.example.prayernotifier.data.calculation.CalculationMethod
 import com.example.prayernotifier.data.calculation.PrayerCalculator
 import com.example.prayernotifier.data.location.CurrentLocation
 import com.example.prayernotifier.data.location.DeviceRegion
-import com.example.prayernotifier.data.location.GeocodeProvider
-import com.example.prayernotifier.data.location.GeocodedPlace
+import com.example.prayernotifier.data.location.CityPlace
+import com.example.prayernotifier.data.location.PlaceCatalog
 import com.example.prayernotifier.data.location.InMemoryLocationStorage
 import com.example.prayernotifier.data.location.LocationService
 import com.example.prayernotifier.data.location.PositionOutcome
@@ -202,8 +202,13 @@ class PrayerAlarmHandlerTest {
             PositionOutcome.Fix(com.example.prayernotifier.data.location.LatLng(21.4225, 39.8262))
     }
 
-    private class FakeGeocode : GeocodeProvider {
-        override suspend fun lookup(latitude: Double, longitude: Double) = GeocodedPlace("Mecca", "SA")
+    private class FakeGeocode : PlaceCatalog {
+        override suspend fun nearest(latitude: Double, longitude: Double) = CityPlace(
+            name = "Mecca", asciiName = "Mecca",
+            latitude = 21.4225, longitude = 39.8262, countryCode = "SA", timeZone = "Asia/Riyadh",
+        )
+
+        override suspend fun search(query: String, limit: Int): List<CityPlace> = emptyList()
     }
 
     private class FakeRegion : DeviceRegion {

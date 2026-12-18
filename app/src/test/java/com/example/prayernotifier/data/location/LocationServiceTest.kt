@@ -8,42 +8,40 @@ import org.junit.Test
 class LocationServiceTest {
 
     private lateinit var positions: FakePositionProvider
-    private lateinit var geocoder: FakeGeocodeProvider
+    private lateinit var catalog: FakeCatalog
     private lateinit var storage: InMemoryLocationStorage
     private lateinit var service: LocationService
 
     @Before
     fun setUp() {
         positions = FakePositionProvider()
-        geocoder = FakeGeocodeProvider()
+        catalog = FakeCatalog()
         storage = InMemoryLocationStorage()
-        service = LocationService(positions, geocoder, storage, FakeRegion())
+        service = LocationService(positions, catalog, storage, FakeRegion())
     }
 
     @Test
     fun `refresh persists current, cached name and saved entry`() = runTest {
         positions.outcome = PositionOutcome.Fix(LatLng(21.4225, 39.8262))
-        geocoder.name = "Mecca"
-        geocoder.country = "SA"
+        catalog.nearestCity = mecca
 
         val pos = service.refreshLocation(nowEpochMs = 1_000L)
 
         assertEquals(21.4225, pos.latitude, 0.0)
         assertEquals(
-            CurrentLocation("Mecca", 21.4225, 39.8262, "SA", "Asia/Riyadh"),
+            CurrentLocation("Mecca", 21.4225, 39.8262, "XX", "Asia/Riyadh"),
             service.getCurrentSavedLocation()
         )
         assertEquals("Mecca", service.getCachedLocationName())
         assertEquals(
-            listOf(SavedLocation("Mecca", 21.4225, 39.8262, 1_000L, "SA", "Asia/Riyadh")),
+            listOf(SavedLocation("Mecca", 21.4225, 39.8262, 1_000L, "XX", "Asia/Riyadh")),
             service.getSavedLocations()
         )
     }
 
     @Test
-    fun `refresh without geocoder still persists, named by coordinates, country from the phone`() = runTest {
+    fun `refresh with no nearby city still persists, named by coordinates, country from the phone`() = runTest {
         positions.outcome = PositionOutcome.Fix(LatLng(21.4225, 39.8262))
-        geocoder.unavailable = true
 
         val current = service.refreshLocation(nowEpochMs = 1_000L)
 
@@ -53,12 +51,50 @@ class LocationServiceTest {
     }
 
     @Test
-    fun `geocoder country wins over the phone's`() = runTest {
-        positions.outcome = PositionOutcome.Fix(LatLng(36.75, 3.06))
-        geocoder.name = "Algiers"
-        geocoder.country = "DZ"
+    fun `phone country wins over nearest city at a fresh fix`() = runTest {
+        // The phone is at the place, so its network country is authoritative;
+        // the city's country is only a fallback (see refresh without city).
+        positions.outcome = PositionOutcome.Fix(LatLng(21.4225, 39.8262))
+        catalog.nearestCity = mecca
+        assertEquals("XX", service.refreshLocation().countryCode)
+    }
 
-        assertEquals("DZ", service.refreshLocation().countryCode)
+    @Test
+    fun `manual place takes country and zone from the nearest city, not the phone`() = runTest {
+        catalog.nearestCity = CityPlace(
+            name = "Algiers", asciiName = "Algiers", latitude = 36.75, longitude = 3.06,
+            countryCode = "DZ", timeZone = "Africa/Algiers",
+        )
+
+        val current = service.addManualPlace(36.75, 3.06, nowEpochMs = 2_000L)
+
+        assertEquals(CurrentLocation("Algiers", 36.75, 3.06, "DZ", "Africa/Algiers"), current)
+        assertEquals(current, service.getCurrentSavedLocation())
+        assertEquals(1, service.getSavedLocations().size)
+    }
+
+    @Test
+    fun `manual place far from any city falls back to a solar zone`() = runTest {
+        val current = service.addManualPlace(0.0, 45.0)
+        assertEquals("+03:00", current.timeZone)
+        assertEquals(null, current.countryCode)
+    }
+
+    @Test
+    fun `select saved location enriches missing country and zone from the city list`() = runTest {
+        catalog.nearestCity = mecca
+        val place = SavedLocation("Riyadh", 24.7136, 46.6753, 5_000L)
+
+        val current = service.selectSavedLocation(place)
+
+        assertEquals("SA", current.countryCode)
+        assertEquals("Asia/Riyadh", current.timeZone)
+    }
+
+    @Test
+    fun `search delegates to the catalog`() = runTest {
+        catalog.results = listOf(mecca)
+        assertEquals(listOf(mecca), service.searchPlaces("makkah"))
     }
 
     @Test
@@ -88,11 +124,11 @@ class LocationServiceTest {
     @Test
     fun `second refresh in same area updates entry instead of duplicating`() = runTest {
         positions.outcome = PositionOutcome.Fix(LatLng(21.4225, 39.8262))
-        geocoder.name = "Mecca"
+        catalog.nearestCity = mecca
         service.refreshLocation(nowEpochMs = 1_000L)
 
         positions.outcome = PositionOutcome.Fix(LatLng(21.4249, 39.8299))
-        geocoder.name = "Makkah"
+        catalog.nearestCity = mecca.copy(name = "Makkah")
         service.refreshLocation(nowEpochMs = 2_000L)
 
         val saved = service.getSavedLocations()
@@ -123,17 +159,21 @@ class LocationServiceTest {
         assertEquals(listOf("Medina"), service.getSavedLocations().map { it.name })
     }
 
+    private val mecca = CityPlace(
+        name = "Mecca", asciiName = "Mecca", arabicName = "مكة",
+        latitude = 21.4225, longitude = 39.8262, countryCode = "SA", timeZone = "Asia/Riyadh",
+    )
+
     private class FakePositionProvider(var outcome: PositionOutcome = PositionOutcome.NoFix) : PositionProvider {
         override suspend fun currentFix(): PositionOutcome = outcome
     }
 
-    private class FakeGeocodeProvider(
-        var name: String? = null,
-        var country: String? = null,
-        var unavailable: Boolean = false
-    ) : GeocodeProvider {
-        override suspend fun lookup(latitude: Double, longitude: Double): GeocodedPlace? =
-            if (unavailable) null else GeocodedPlace(name, country)
+    private class FakeCatalog : PlaceCatalog {
+        var nearestCity: CityPlace? = null
+        var results: List<CityPlace> = emptyList()
+
+        override suspend fun nearest(latitude: Double, longitude: Double): CityPlace? = nearestCity
+        override suspend fun search(query: String, limit: Int): List<CityPlace> = results
     }
 
     /** The phone: on a network of country "XX", in Riyadh's time zone. */

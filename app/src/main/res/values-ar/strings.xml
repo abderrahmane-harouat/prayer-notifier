@@ -60,7 +60,7 @@
     <string name="location_services_off_desc">فعّل الموقع في جهازك لعرض مواقيت الصلاة في منطقتك.</string>
     <string name="turn_on_location">تفعيل الموقع</string>
     <string name="no_fix_title">تعذّر تحديد الموقع</string>
-    <string name="no_fix_desc">لا توجد إشارة GPS حاليًا. في المحاكي، حدّد موقعًا من عناصر التحكم الإضافية (⋯ ← الموقع).</string>
+    <string name="no_fix_desc">لا توجد إشارة GPS حاليًا. قرب نافذة أو في الخارج أسرع — أو أضف مكانًا يدويًا بالأسفل. في المحاكي، حدّد موقعًا من عناصر التحكم الإضافية (⋯ ← الموقع).</string>
     <string name="saved_places">الأماكن المحفوظة</string>
     <string name="something_wrong">حدث خطأ ما</string>
     <string name="unknown_error">خطأ غير معروف</string>
@@ -77,6 +77,14 @@
     <string name="no_saved_places">لا توجد أماكن محفوظة بعد.</string>
     <string name="place_n">المكان %1$s</string>
     <string name="use_current_location">استخدام الموقع الحالي</string>
+    <string name="gps_locating_hint">قد يستغرق GPS حتى دقيقة في الداخل. قرب نافذة أو في الخارج أسرع — أو ألغِ وأضف المكان يدويًا من الأماكن بالأسفل.</string>
+    <string name="cancel_locating">إلغاء</string>
+    <string name="add_place_manually">إضافة مكان يدويًا</string>
+    <string name="search_places_label">ابحث عن مدينة أو أدخل إحداثيات</string>
+    <string name="search_places_hint">مثال: الجزائر، أو 36.75, 3.06. لا حاجة لإذن الموقع ولا للإنترنت — الأماكن من قائمة المدن المدمجة في التطبيق.</string>
+    <string name="no_places_found">لم يُعثر على مكان.</string>
+    <string name="add_coordinates">استخدام هذه الإحداثيات</string>
+    <string name="geonames_attribution">أسماء الأماكن: GeoNames (رخصة CC BY 4.0)</string>
 
     <!-- Qibla finder -->
     <string name="qibla">القبلة</string>

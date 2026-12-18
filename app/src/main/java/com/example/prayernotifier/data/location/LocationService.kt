@@ -1,15 +1,19 @@
 package com.example.prayernotifier.data.location
 
+import java.util.Locale
+
 /**
- * Orchestrates position + reverse-geocode + persistence.
- * Mirrors the Flutter `LocationService` flows (`_updateLocation`,
- * `_selectSavedLocation`, instant offline startup via saved current location).
+ * Orchestrates position + offline place naming + persistence. No Google
+ * anywhere: the fix comes from Android's GPS, the name/country/time zone
+ * of a manually entered place from the bundled city list, and a fresh
+ * fix's country/time zone from the phone itself (it is at the place).
  */
 class LocationService(
     private val positions: PositionProvider,
-    private val geocoder: GeocodeProvider,
+    private val places: PlaceCatalog,
     private val storage: LocationStorage,
-    private val region: DeviceRegion
+    private val region: DeviceRegion,
+    private val isArabic: () -> Boolean = { Locale.getDefault().language == "ar" },
 ) {
     /** One-shot fix, or throws [LocationException]. Never returns null. */
     suspend fun determinePosition(): LatLng = when (val outcome = positions.currentFix()) {
@@ -20,31 +24,57 @@ class LocationService(
     }
 
     /**
-     * Full refresh: fix → reverse-geocode → persist current + cached name +
-     * saved-list entry (same-area entries are updated, not duplicated).
-     * When no place name resolves (offline geocoder, open sea) the fix is
-     * still saved under its coordinates, so the new location sticks. The
-     * country comes from the geocoder, or from the phone itself offline;
-     * the time zone is the phone's, since the phone is at the place.
+     * Full refresh: GPS fix → nearest bundled place → persist current +
+     * cached name + saved-list entry (same-area entries are updated, not
+     * duplicated). The country comes from the phone (it is at the place),
+     * else the nearest city; the time zone is the phone's.
      */
     suspend fun refreshLocation(nowEpochMs: Long = System.currentTimeMillis()): CurrentLocation {
         val pos = determinePosition()
-        val place = geocoder.lookup(pos.latitude, pos.longitude)
-        val name = place?.name ?: coordinateLabel(pos.latitude, pos.longitude)
-        val country = place?.countryCode ?: region.countryCode()
+        val nearest = runCatching { places.nearest(pos.latitude, pos.longitude) }.getOrNull()
+        val name = nearest?.displayName(isArabic()) ?: coordinateLabel(pos.latitude, pos.longitude)
+        val country = region.countryCode() ?: nearest?.countryCode
         val zone = region.timeZone()
-        val current = CurrentLocation(name, pos.latitude, pos.longitude, country, zone)
-        storage.saveCurrentLocation(current)
-        storage.cacheLocationName(name)
-        storage.saveLocation(SavedLocation(name, pos.latitude, pos.longitude, nowEpochMs, country, zone))
-        return current
+        return persist(CurrentLocation(name, pos.latitude, pos.longitude, country, zone), nowEpochMs)
+    }
+
+    /** Search the bundled city list by name (English, ASCII or Arabic). */
+    suspend fun searchPlaces(query: String, limit: Int = 8): List<CityPlace> =
+        places.search(query, limit)
+
+    /**
+     * A place entered by hand (city search or typed coordinates): named
+     * by the nearest bundled city, with its country and time zone. Works
+     * with no location permission and no internet.
+     */
+    suspend fun addManualPlace(latitude: Double, longitude: Double, nowEpochMs: Long = System.currentTimeMillis()): CurrentLocation {
+        val nearest = runCatching { places.nearest(latitude, longitude) }.getOrNull()
+        val name = nearest?.displayName(isArabic()) ?: coordinateLabel(latitude, longitude)
+        val zone = nearest?.timeZone ?: offsetZoneId(longitude)
+        return persist(
+            CurrentLocation(name, latitude, longitude, nearest?.countryCode, zone), nowEpochMs
+        )
     }
 
     /** Switch to a previously saved place (persists it as current). */
     suspend fun selectSavedLocation(value: SavedLocation): CurrentLocation {
-        val current = CurrentLocation(value.name, value.latitude, value.longitude, value.countryCode, value.timeZone)
+        // Places saved before country/time zone were recorded get them now
+        // from the bundled city list, so their times use the right zone.
+        val enriched = if (value.countryCode == null || value.timeZone == null) {
+            val nearest = runCatching { places.nearest(value.latitude, value.longitude) }.getOrNull()
+            value.copy(
+                countryCode = value.countryCode ?: nearest?.countryCode,
+                timeZone = value.timeZone ?: nearest?.timeZone,
+            )
+        } else {
+            value
+        }
+        val current = CurrentLocation(
+            enriched.name, enriched.latitude, enriched.longitude,
+            enriched.countryCode, enriched.timeZone,
+        )
         storage.saveCurrentLocation(current)
-        storage.cacheLocationName(value.name)
+        storage.cacheLocationName(current.name)
         return current
     }
 
@@ -53,9 +83,21 @@ class LocationService(
     suspend fun deleteLocation(latitude: Double, longitude: Double) =
         storage.deleteLocation(latitude, longitude)
     suspend fun getCachedLocationName(): String? = storage.getCachedLocationName()
+
+    private suspend fun persist(current: CurrentLocation, nowEpochMs: Long): CurrentLocation {
+        storage.saveCurrentLocation(current)
+        storage.cacheLocationName(current.name)
+        storage.saveLocation(
+            SavedLocation(
+                current.name, current.latitude, current.longitude, nowEpochMs,
+                current.countryCode, current.timeZone,
+            )
+        )
+        return current
+    }
 }
 
-/** "36.75°N, 3.06°E" — a readable name for a fix the geocoder can't name. */
+/** "36.75°N, 3.06°E" — a readable name for a fix no bundled city names. */
 fun coordinateLabel(latitude: Double, longitude: Double): String {
     val lat = String.format(java.util.Locale.ROOT, "%.2f°%s", kotlin.math.abs(latitude), if (latitude >= 0) "N" else "S")
     val lng = String.format(java.util.Locale.ROOT, "%.2f°%s", kotlin.math.abs(longitude), if (longitude >= 0) "E" else "W")

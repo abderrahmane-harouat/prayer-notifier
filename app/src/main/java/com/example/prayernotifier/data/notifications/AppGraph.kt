@@ -4,8 +4,8 @@ import android.content.Context
 import com.example.prayernotifier.R
 import com.example.prayernotifier.data.PrayerTimesRepository
 import com.example.prayernotifier.data.location.AndroidDeviceRegion
-import com.example.prayernotifier.data.location.AndroidGeocoderProvider
-import com.example.prayernotifier.data.location.FusedPositionProvider
+import com.example.prayernotifier.data.location.BundledPlaceCatalog
+import com.example.prayernotifier.data.location.GpsPositionProvider
 import com.example.prayernotifier.data.location.LocationService
 import com.example.prayernotifier.data.location.PrefsLocationStorage
 import com.example.prayernotifier.data.persistence.PrefsKeyValueStore
@@ -20,8 +20,8 @@ class AppGraph(context: Context) {
     private val region by lazy { AndroidDeviceRegion(app) }
     private val locationService by lazy {
         LocationService(
-            FusedPositionProvider(app),
-            AndroidGeocoderProvider(app),
+            GpsPositionProvider(app),
+            BundledPlaceCatalog(app),
             PrefsLocationStorage(app),
             region
         )
