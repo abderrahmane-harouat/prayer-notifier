@@ -78,6 +78,26 @@
     <string name="place_n">Place %1$s</string>
     <string name="use_current_location">Use current location</string>
 
+    <!-- Qibla finder -->
+    <string name="qibla">Qibla</string>
+    <string name="qibla_open_finder">Open Qibla finder</string>
+    <string name="qibla_distance">%1$s km to the Kaaba</string>
+    <string name="qibla_facing">Facing the Qibla</string>
+    <string name="qibla_turn_right">Turn right %1$s°</string>
+    <string name="qibla_turn_left">Turn left %1$s°</string>
+    <string name="qibla_waiting_compass">Waiting for the compass…</string>
+    <string name="qibla_no_compass">This device has no compass sensor.</string>
+    <string name="qibla_calibrate_hint">Compass accuracy is low — wave the phone in a figure-8 to calibrate it.</string>
+    <string name="qibla_hold_flat">Hold the phone flat, then turn until the orange marker reaches the top.</string>
+    <string name="qibla_north">North</string>
+    <string name="qibla_northeast">Northeast</string>
+    <string name="qibla_east">East</string>
+    <string name="qibla_southeast">Southeast</string>
+    <string name="qibla_south">South</string>
+    <string name="qibla_southwest">Southwest</string>
+    <string name="qibla_west">West</string>
+    <string name="qibla_northwest">Northwest</string>
+
     <!-- Settings -->
     <string name="section_prayer_times">Prayer times</string>
     <string name="section_notifications">Notifications</string>

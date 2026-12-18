@@ -53,6 +53,9 @@ data class HomeUiState(
     val loading: Boolean = true,
     /** Blank until named; the UI shows a localized "Current location". */
     val locationName: String = "",
+    /** Coordinates of the shown place, once known: the qibla bearing's start. */
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     val days: List<PrayerDay> = emptyList(),
     val selectedDate: LocalDate = LocalDate.now(),
     /** The place's time zone: its times are in it, and so are "now" and "today". */
@@ -223,7 +226,13 @@ class HomeViewModel(private val graph: UiGraph) : ViewModel() {
         val placeToday = LocalDate.now(zone)
         _state.update {
             val date = if (toToday || it.selectedDate == today) placeToday else it.selectedDate
-            it.copy(locationName = place.name, zone = zone, selectedDate = date)
+            it.copy(
+                locationName = place.name,
+                latitude = place.latitude,
+                longitude = place.longitude,
+                zone = zone,
+                selectedDate = date
+            )
         }
         today = placeToday
         reloadMonth()

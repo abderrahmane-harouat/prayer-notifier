@@ -78,6 +78,26 @@
     <string name="place_n">المكان %1$s</string>
     <string name="use_current_location">استخدام الموقع الحالي</string>
 
+    <!-- Qibla finder -->
+    <string name="qibla">القبلة</string>
+    <string name="qibla_open_finder">فتح محدد القبلة</string>
+    <string name="qibla_distance">%1$s كم إلى الكعبة</string>
+    <string name="qibla_facing">أنت باتجاه القبلة</string>
+    <string name="qibla_turn_right">استدر يمينًا %1$s°</string>
+    <string name="qibla_turn_left">استدر يسارًا %1$s°</string>
+    <string name="qibla_waiting_compass">في انتظار البوصلة…</string>
+    <string name="qibla_no_compass">لا توجد بوصلة في هذا الجهاز.</string>
+    <string name="qibla_calibrate_hint">دقة البوصلة منخفضة — لوّح بالهاتف على شكل ثمانية لمعايرتها.</string>
+    <string name="qibla_hold_flat">أمسك الهاتف مستويًا، ثم استدر حتى تصل العلامة البرتقالية إلى الأعلى.</string>
+    <string name="qibla_north">شمال</string>
+    <string name="qibla_northeast">شمال شرقي</string>
+    <string name="qibla_east">شرق</string>
+    <string name="qibla_southeast">جنوب شرقي</string>
+    <string name="qibla_south">جنوب</string>
+    <string name="qibla_southwest">جنوب غربي</string>
+    <string name="qibla_west">غرب</string>
+    <string name="qibla_northwest">شمال غربي</string>
+
     <string name="section_prayer_times">مواقيت الصلاة</string>
     <string name="section_notifications">التنبيهات</string>
     <string name="section_language">اللغة</string>

@@ -104,6 +104,7 @@ import com.example.prayernotifier.data.LocalUiGraph
 import com.example.prayernotifier.data.PrayerMath
 import com.example.prayernotifier.data.calculation.PrayerCalculator
 import com.example.prayernotifier.data.persistence.PrayerNotificationSettings
+import com.example.prayernotifier.data.qibla.Qibla
 import com.example.prayernotifier.i18n.prayerNameRes
 import com.example.prayernotifier.ui.components.ArchShape
 import com.example.prayernotifier.ui.components.CircleButton
@@ -115,6 +116,8 @@ import com.example.prayernotifier.ui.components.WonderDivider
 import com.example.prayernotifier.ui.components.WonderEmptyState
 import com.example.prayernotifier.ui.components.WonderPrimaryButton
 import com.example.prayernotifier.ui.components.WonderTextButton
+import com.example.prayernotifier.ui.qibla.QiblaCard
+import com.example.prayernotifier.ui.qibla.QiblaSheetContent
 import com.example.prayernotifier.ui.theme.WonderAccent1
 import com.example.prayernotifier.ui.theme.WonderAccent2
 import com.example.prayernotifier.ui.theme.WonderBlack
@@ -274,6 +277,7 @@ fun HomeScreen(visible: Boolean, onOpenSettings: () -> Unit) {
     }
     var showDatePicker by remember { mutableStateOf(false) }
     var showPlaces by remember { mutableStateOf(false) }
+    var showQibla by remember { mutableStateOf(false) }
 
     // First run: ask for notifications (Android 13+) once the location step
     // is settled (times on screen, or an error the user can read), never on
@@ -360,7 +364,8 @@ fun HomeScreen(visible: Boolean, onOpenSettings: () -> Unit) {
                 isToday = isToday,
                 onToday = { vm.goToToday() },
                 onPickDate = { showDatePicker = true },
-                onPlaces = { vm.loadSavedLocations(); showPlaces = true }
+                onPlaces = { vm.loadSavedLocations(); showPlaces = true },
+                onQibla = { showQibla = true }
             )
         }
 
@@ -416,6 +421,23 @@ fun HomeScreen(visible: Boolean, onOpenSettings: () -> Unit) {
                 vm = vm,
                 onSelect = { showPlaces = false },
                 onUseCurrent = { showPlaces = false; requestLocation() }
+            )
+        }
+    }
+
+    val qiblaLatitude = state.latitude
+    val qiblaLongitude = state.longitude
+    if (showQibla && qiblaLatitude != null && qiblaLongitude != null) {
+        ModalBottomSheet(
+            onDismissRequest = { showQibla = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = RoundedCornerShape(topStart = WonderCorners.panel, topEnd = WonderCorners.panel),
+            containerColor = WonderGreyStrong
+        ) {
+            QiblaSheetContent(
+                latitude = qiblaLatitude,
+                longitude = qiblaLongitude,
+                locationName = state.locationName
             )
         }
     }
@@ -541,7 +563,8 @@ private fun HomeContent(
     isToday: Boolean,
     onToday: () -> Unit,
     onPickDate: () -> Unit,
-    onPlaces: () -> Unit
+    onPlaces: () -> Unit,
+    onQibla: () -> Unit
 ) {
     val state by vm.state.collectAsState()
     val day = state.days.firstOrNull { it.date == state.selectedDate } ?: return
@@ -599,6 +622,20 @@ private fun HomeContent(
                 )
             }
 
+            // The qibla for this place, right under the hero: the bearing
+            // at a glance, the live compass one tap away.
+            val qiblaLatitude = state.latitude
+            val qiblaLongitude = state.longitude
+            if (qiblaLatitude != null && qiblaLongitude != null) {
+                item {
+                    QiblaCard(
+                        bearingDegrees = Qibla.bearingDegrees(qiblaLatitude, qiblaLongitude),
+                        distanceKm = Qibla.distanceKm(qiblaLatitude, qiblaLongitude),
+                        onClick = onQibla
+                    )
+                }
+            }
+
             item {
                 EyebrowLabel(
                     text = stringResource(if (isToday) R.string.todays_prayers else R.string.prayers),
@@ -647,7 +684,8 @@ private fun HomeContent(
             isToday = isToday,
             onToday = onToday,
             onPickDate = onPickDate,
-            onPlaces = onPlaces
+            onPlaces = onPlaces,
+            onQibla = onQibla
         )
     }
 }
@@ -822,7 +860,8 @@ private fun WonderActionBar(
     isToday: Boolean,
     onToday: () -> Unit,
     onPickDate: () -> Unit,
-    onPlaces: () -> Unit
+    onPlaces: () -> Unit,
+    onQibla: () -> Unit
 ) {
     val todayLabel = stringResource(R.string.today)
     Surface(
@@ -857,6 +896,7 @@ private fun WonderActionBar(
             ) {
                 BarIcon(R.drawable.ph_calendar_blank_light, stringResource(R.string.pick_a_date), active = !isToday, onClick = onPickDate)
                 BarIcon(R.drawable.ph_map_pin_light, stringResource(R.string.places), active = false, onClick = onPlaces)
+                BarIcon(R.drawable.ph_compass_light, stringResource(R.string.qibla_open_finder), active = false, onClick = onQibla)
             }
         }
     }

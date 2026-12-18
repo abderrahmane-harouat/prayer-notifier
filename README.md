@@ -11,6 +11,7 @@ Google is still involved in finding and naming your location for now; [Privacy](
   <img src="docs/screenshots/settings_en.png" width="160" alt="Settings: each prayer with today's time and its reminder, and Jumua on Fridays" />
   <img src="docs/screenshots/prayer_sheet_en.png" width="160" alt="One prayer's reminder and time correction, with today's time changing from 12:35 to 12:40" />
   <img src="docs/screenshots/dnd_en.png" width="160" alt="Do Not Disturb at prayer time: how long each prayer stays silent, and today's window" />
+  <img src="docs/screenshots/qibla_en.png" width="160" alt="Qibla finder: live compass with the bearing to the Kaaba" />
   <img src="docs/screenshots/home_ar.png" width="160" alt="Home screen in Arabic, right-to-left" />
 </p>
 
@@ -22,6 +23,7 @@ Google is still involved in finding and naming your location for now; [Privacy](
 - **Jumua on Fridays**: its own reminder (30 minutes before by default) and its own silence.
 - **Time corrections**: move a prayer up to 30 minutes either way to match your mosque, seeing today's time change as you do, and the Hijri date up to 2 days.
 - **Countdown and calendar**: the next prayer, Hijri and Gregorian dates, any day you pick, saved places.
+- **Qibla finder**: the bearing to the Kaaba from your place, with the distance, right on Home. Tap the card or the compass button in the bottom bar for a live compass corrected to true north — turn until the marker reaches the top.
 - **Arabic and English**, right to left in Arabic, with a design inspired by [Wonderous](https://wonderous.app).
 
 ## Documentation
