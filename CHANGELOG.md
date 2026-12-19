@@ -2,6 +2,10 @@
 
 [← README](README.md) · [العربية](CHANGELOG.ar.md)
 
+## 0.5.1
+
+- First run now asks you to choose: GPS location or manual place entry. The permission dialog no longer appears unasked.
+
 ## 0.5.0
 
 - No Google anywhere: your location now comes from Android's own GPS, place names from a bundled offline city list, and the app works on phones without Google Play services.
