@@ -2,7 +2,7 @@
 
 [← README](../README.md) · [العربية](privacy.ar.md)
 
-The goal is a prayer app that trusts no one with where you are: not the developer, not Google, and as little as possible Android itself. The Google part is done: the app contains no Google Play services code and never talks to Google. This section says exactly what happens, and [TODO.md](../TODO.md#privacy) tracks the little that remains (country borders for manual places near a border, distribution outside Google Play, and a full test run on a phone without Google).
+The goal is a prayer app that trusts no one with where you are: not the developer, not Google, and as little as possible Android itself. The Google part is done: the app contains no Google Play services code and never talks to Google. This section says exactly what happens, and [TODO.md](../TODO.md#privacy) tracks the little that remains (distribution outside Google Play, and a full test run on a phone without Google).
 
 ## What the app never does
 
