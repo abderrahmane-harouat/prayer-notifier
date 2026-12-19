@@ -2,7 +2,7 @@
 
 # منبّه الصلاة (Prayer Notifier)
 
-[English](README.md) · **العربية** · الإصدار 0.4.1 · [سجل التغييرات](CHANGELOG.ar.md)
+[English](README.md) · **العربية** · الإصدار 0.5.0 · [سجل التغييرات](CHANGELOG.ar.md)
 
 تطبيق لمواقيت الصلاة على أندرويد يضع الخصوصية أولًا. تُحسب المواقيت على هاتفك من موقع الشمس، فيعمل دون إنترنت لأي تاريخ، ولا يملك التطبيق إذن الإنترنت أصلًا. تذكير قبل كل صلاة، وعدم الإزعاج وقت الصلاة، والجمعة يوم الجمعة، بالعربية والإنجليزية. دون إعلانات ولا إحصاءات ولا تتبّع.
 
@@ -51,7 +51,8 @@ git config core.hooksPath .githooks   # يمنع إيداع المفاتيح و�
 ## شكر وإسناد
 
 - حساب المواقيت: مكتبة [Adhan](https://github.com/batoulapps/adhan-java) من Batoul Apps (رخصة MIT)؛ وقيم طرق الحساب من [واجهة Aladhan](https://aladhan.com/prayer-times-api)
-- أسماء الأماكن والبلدان والمناطق الزمنية: مدن [GeoNames](https://www.geonames.org) ‏`cities5000` (رخصة CC BY 4.0)، مقلّمة ومدمجة في التطبيق
+- أسماء الأماكن والبلدان والمناطق الزمنية: مدن [GeoNames](https://www.geonames.org) ‏`cities5000` (رخصة CC BY 4.0)، مقلّمة ومدمجة في التطبيق؛ وحدود البلدان من Natural Earth (ملك عام)
+- شهادة توقيع الإصدارات الرسمية (SHA-256): ‏`083c94aa7c20efc2b4ae687aad13e454fd68f63eb44f29e6215b71f225be899f` — تحقق من أي ملف APK بـ‏`apksigner verify --print-certs`
 - إلهام التصميم: [Wonderous](https://wonderous.app) من gskinner
 - الأيقونات: [Phosphor Icons](https://phosphoricons.com) (رخصة MIT)
 - الخطوط (رخصة SIL Open Font): Yeseva One وTenor Sans وRaleway وأميري

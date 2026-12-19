@@ -2,6 +2,13 @@
 
 [← README](README.md) · [العربية](CHANGELOG.ar.md)
 
+## 0.5.0
+
+- No Google anywhere: your location now comes from Android's own GPS, place names from a bundled offline city list, and the app works on phones without Google Play services.
+- While GPS is looking for a fix, Home shows how long it has been trying, with a Cancel button; near a window or outside is faster indoors advice included.
+- Add a place by hand in Places: search cities or type coordinates — no location permission or internet needed.
+- The "turn on location" prompt now explains in the app and opens Android's own location settings.
+
 ## 0.4.1
 
 - The Qibla card is removed from Home. The finder is now only behind the compass button in the bottom bar.

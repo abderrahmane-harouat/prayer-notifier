@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.prayernotifier.R
 import com.example.prayernotifier.data.PrayerTimesRepository
 import com.example.prayernotifier.data.location.AndroidDeviceRegion
+import com.example.prayernotifier.data.location.BundledCountryBorders
 import com.example.prayernotifier.data.location.BundledPlaceCatalog
 import com.example.prayernotifier.data.location.GpsPositionProvider
 import com.example.prayernotifier.data.location.LocationService
@@ -23,7 +24,8 @@ class AppGraph(context: Context) {
             GpsPositionProvider(app),
             BundledPlaceCatalog(app),
             PrefsLocationStorage(app),
-            region
+            region,
+            BundledCountryBorders(app),
         )
     }
     private val prayerTimes by lazy { PrayerTimesRepository(deviceCountry = region::countryCode) }

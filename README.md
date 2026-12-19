@@ -1,6 +1,6 @@
 # Prayer Notifier
 
-**English** · [العربية](README.ar.md) · Version 0.4.1 · [Changelog](CHANGELOG.md)
+**English** · [العربية](README.ar.md) · Version 0.5.0 · [Changelog](CHANGELOG.md)
 
 A privacy-first prayer times app for Android. Prayer times are calculated on your phone from the sun's position, so it works offline for any date, and the app has no internet permission at all. A reminder before each prayer, Do Not Disturb during prayer, and Jumua on Fridays, in Arabic and English. No ads, no analytics, no tracking.
 
@@ -50,7 +50,8 @@ Needs JDK 17–21 and Android SDK 36. The app runs on Android 8.0 and later; Do 
 ## Credits
 
 - Prayer time calculation: [Adhan](https://github.com/batoulapps/adhan-java) by Batoul Apps (MIT); method parameters from the [Aladhan API](https://aladhan.com/prayer-times-api)
-- Place names, countries and time zones: [GeoNames](https://www.geonames.org) `cities5000` (CC BY 4.0), trimmed and bundled in the app
+- Place names, countries and time zones: [GeoNames](https://www.geonames.org) `cities5000` (CC BY 4.0), trimmed and bundled in the app; country borders from Natural Earth (public domain)
+- Signed release certificate (SHA-256): `083c94aa7c20efc2b4ae687aad13e454fd68f63eb44f29e6215b71f225be899f` — check any APK with `apksigner verify --print-certs`
 - Design inspiration: [Wonderous](https://wonderous.app) by gskinner
 - Icons: [Phosphor Icons](https://phosphoricons.com) (MIT)
 - Fonts (SIL Open Font License): [Yeseva One](https://fonts.google.com/specimen/Yeseva+One), [Tenor Sans](https://fonts.google.com/specimen/Tenor+Sans), [Raleway](https://fonts.google.com/specimen/Raleway), [Amiri](https://fonts.google.com/specimen/Amiri)

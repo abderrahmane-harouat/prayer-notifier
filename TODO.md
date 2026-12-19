@@ -25,7 +25,7 @@ Goal: the app trusts no one with the user's location, Google included, and works
 
   Android's `Geocoder` is gone (0.5.0): naming and search use the bundled GeoNames list.
   - [x] Bundle a city list, e.g. GeoNames `cities5000` (CC BY 4.0, roughly 50,000 places), trimmed to name, Arabic name, coordinates and country code, and pick the nearest city. Expected size a few MB; measure it. (Done: 70k places, 1.6 MB in the APK.)
-  - [ ] Take the country from bundled country borders (e.g. Natural Earth admin-0, public domain, simplified) instead of the nearest city, so places near a border get the right country and calculation method. (A GPS fix's country still comes from the phone's network, so only manual places near a border are affected.)
+  - [x] Take the country from bundled country borders (e.g. Natural Earth admin-0, public domain, simplified) instead of the nearest city, so places near a border get the right country and calculation method. (Done in 0.5.0: countries-50m borders packed to ~0.8 MB; a GPS fix's country still comes from the phone's network.)
   - [x] This also gives Arabic place names in the Arabic interface (today the geocoder is asked for English names). (Done where GeoNames has an Arabic alternate name.)
   - [x] Credit GeoNames in the README and in the app, as its license requires.
 
@@ -39,11 +39,11 @@ Goal: the app trusts no one with the user's location, Google included, and works
 
 - [ ] **Distribute outside Google Play**
 
-  F-Droid (needs the dependency removed) and signed GitHub releases, with the signing certificate's SHA-256 fingerprint published in the README so users can check an APK. Look into reproducible builds so anyone can confirm a release matches the source.
+  Signed GitHub releases ship from this repo with the signing certificate's SHA-256 fingerprint published in the README, so users can check an APK. Two consecutive release builds on this machine produced byte-identical APKs (reproducible at least same-machine; cross-machine still to confirm). Remaining: submit to F-Droid (the dependency is removed, so the app is eligible).
 
 - [ ] **Test on a phone without Google**
 
-  Before calling the app Google-free, run it on GrapheneOS (or an emulator image without Google APIs) through the whole flow: first launch, location, reminders, reboot.
+  Before calling the app Google-free, run it on GrapheneOS (or an emulator image without Google APIs) through the whole flow: first launch, location, reminders, reboot. (First launch, GPS fix and offline naming verified on an AOSP emulator image containing no Google packages; a real GrapheneOS device and the reminders-across-reboot run are still pending.)
 
 ## Planned
 

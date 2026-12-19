@@ -74,6 +74,22 @@ class LocationServiceTest {
     }
 
     @Test
+    fun `manual place country comes from borders before the nearest city`() = runTest {
+        val borders = object : CountryBorders {
+            override fun countryAt(latitude: Double, longitude: Double): String? = "FR"
+        }
+        val withBorders = LocationService(positions, catalog, storage, FakeRegion(), borders)
+        catalog.nearestCity = CityPlace(
+            name = "Offenbach", asciiName = "Offenbach", latitude = 50.1, longitude = 8.77,
+            countryCode = "DE", timeZone = "Europe/Berlin",
+        )
+
+        val current = withBorders.addManualPlace(48.58, 7.75)
+
+        assertEquals("FR", current.countryCode)
+    }
+
+    @Test
     fun `manual place far from any city falls back to a solar zone`() = runTest {
         val current = service.addManualPlace(0.0, 45.0)
         assertEquals("+03:00", current.timeZone)

@@ -6,6 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import com.example.prayernotifier.data.location.AndroidDeviceRegion
+import com.example.prayernotifier.data.location.BundledCountryBorders
 import com.example.prayernotifier.data.location.BundledPlaceCatalog
 import com.example.prayernotifier.data.location.GpsPositionProvider
 import com.example.prayernotifier.data.location.LocationService
@@ -33,7 +34,8 @@ class UiGraph private constructor(app: Context) {
         GpsPositionProvider(context),
         BundledPlaceCatalog(context),
         PrefsLocationStorage(context),
-        region
+        region,
+        BundledCountryBorders(context),
     )
     val prayerTimes = PrayerTimesRepository(deviceCountry = region::countryCode)
     val scheduler = ExactAlarmScheduler(context, RealAlarmOps(context))

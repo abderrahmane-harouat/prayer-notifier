@@ -13,6 +13,7 @@ class LocationService(
     private val places: PlaceCatalog,
     private val storage: LocationStorage,
     private val region: DeviceRegion,
+    private val borders: CountryBorders = NoCountryBorders,
     private val isArabic: () -> Boolean = { Locale.getDefault().language == "ar" },
 ) {
     /** One-shot fix, or throws [LocationException]. Never returns null. */
@@ -33,7 +34,9 @@ class LocationService(
         val pos = determinePosition()
         val nearest = runCatching { places.nearest(pos.latitude, pos.longitude) }.getOrNull()
         val name = nearest?.displayName(isArabic()) ?: coordinateLabel(pos.latitude, pos.longitude)
-        val country = region.countryCode() ?: nearest?.countryCode
+        val country = region.countryCode()
+            ?: borderCountry(pos.latitude, pos.longitude)
+            ?: nearest?.countryCode
         val zone = region.timeZone()
         return persist(CurrentLocation(name, pos.latitude, pos.longitude, country, zone), nowEpochMs)
     }
@@ -51,8 +54,9 @@ class LocationService(
         val nearest = runCatching { places.nearest(latitude, longitude) }.getOrNull()
         val name = nearest?.displayName(isArabic()) ?: coordinateLabel(latitude, longitude)
         val zone = nearest?.timeZone ?: offsetZoneId(longitude)
+        val country = borderCountry(latitude, longitude) ?: nearest?.countryCode
         return persist(
-            CurrentLocation(name, latitude, longitude, nearest?.countryCode, zone), nowEpochMs
+            CurrentLocation(name, latitude, longitude, country, zone), nowEpochMs
         )
     }
 
@@ -63,7 +67,9 @@ class LocationService(
         val enriched = if (value.countryCode == null || value.timeZone == null) {
             val nearest = runCatching { places.nearest(value.latitude, value.longitude) }.getOrNull()
             value.copy(
-                countryCode = value.countryCode ?: nearest?.countryCode,
+                countryCode = value.countryCode
+                    ?: borderCountry(value.latitude, value.longitude)
+                    ?: nearest?.countryCode,
                 timeZone = value.timeZone ?: nearest?.timeZone,
             )
         } else {
@@ -83,6 +89,10 @@ class LocationService(
     suspend fun deleteLocation(latitude: Double, longitude: Double) =
         storage.deleteLocation(latitude, longitude)
     suspend fun getCachedLocationName(): String? = storage.getCachedLocationName()
+
+    /** Borders are best-effort: a load failure falls back to the city list. */
+    private fun borderCountry(latitude: Double, longitude: Double): String? =
+        runCatching { borders.countryAt(latitude, longitude) }.getOrNull()
 
     private suspend fun persist(current: CurrentLocation, nowEpochMs: Long): CurrentLocation {
         storage.saveCurrentLocation(current)

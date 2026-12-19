@@ -1,0 +1,6 @@
+Country borders derived from Natural Earth (https://www.naturalearthdata.com),
+via the world-atlas countries-50m dataset (TopoJSON), simplified upstream.
+
+Natural Earth is public domain (CC0): no restrictions on use, copying,
+modification or distribution of the data, with or without attribution.
+This notice is included for provenance.
