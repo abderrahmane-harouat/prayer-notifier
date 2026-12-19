@@ -240,17 +240,6 @@ fun HomeScreen(visible: Boolean, onOpenSettings: () -> Unit) {
         }
     }
 
-    LaunchedEffect(state.askForPermission) {
-        // First run: the permission dialog comes first, before anything else.
-        if (state.askForPermission) {
-            if (hasLocationPermission(context)) {
-                vm.onPermissionResult(granted = true, locked = false)
-            } else {
-                askLocationPermission()
-            }
-        }
-    }
-
     // Location switched off: show the in-app "turn on" dialog by itself,
     // once per launch; after that the screen's button offers it again.
     var askedToTurnOnLocation by rememberSaveable { mutableStateOf(false) }
@@ -265,15 +254,14 @@ fun HomeScreen(visible: Boolean, onOpenSettings: () -> Unit) {
     var showPlaces by remember { mutableStateOf(false) }
     var showQibla by remember { mutableStateOf(false) }
 
-    // First run: ask for notifications (Android 13+) once the location step
-    // is settled (times on screen, or an error the user can read), never on
-    // top of a location dialog. Asked once; later the Settings banner offers it.
+    // First run: ask for notifications (Android 13+) only once a place is
+    // set and times are on screen — never over the first-run choice screen
+    // or a location dialog. Asked once; later the Settings banner offers it.
     var notificationDialogOpen by remember { mutableStateOf(false) }
     val notificationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { notificationDialogOpen = false }
-    val locationStepSettled = !state.loading && !state.askForPermission && !locationDialogOpen &&
-        (state.days.isNotEmpty() || state.error != null)
+    val locationStepSettled = !state.loading && !locationDialogOpen && state.days.isNotEmpty()
     LaunchedEffect(locationStepSettled) {
         if (locationStepSettled && shouldAskNotificationsOnce(context)) {
             notificationDialogOpen = true
@@ -509,6 +497,8 @@ private fun HomeErrorState(
                     )
                     Spacer(Modifier.height(WonderSpacing.x32))
                     WonderPrimaryButton(text = stringResource(R.string.share_location), onClick = onShareLocation)
+                    Spacer(Modifier.height(WonderSpacing.x8))
+                    WonderTextButton(text = stringResource(R.string.add_place_manually), onClick = onAddManualPlace)
                 }
                 LocationCause.PermissionLocked -> {
                     WonderEmptyState(
@@ -518,6 +508,8 @@ private fun HomeErrorState(
                     )
                     Spacer(Modifier.height(WonderSpacing.x32))
                     WonderPrimaryButton(text = stringResource(R.string.open_settings), onClick = onOpenAppSettings)
+                    Spacer(Modifier.height(WonderSpacing.x8))
+                    WonderTextButton(text = stringResource(R.string.add_place_manually), onClick = onAddManualPlace)
                 }
                 LocationCause.ServiceDisabled -> {
                     WonderEmptyState(
@@ -529,6 +521,7 @@ private fun HomeErrorState(
                     WonderPrimaryButton(text = stringResource(R.string.turn_on_location), onClick = onOpenLocationSettings)
                     Spacer(Modifier.height(WonderSpacing.x8))
                     WonderTextButton(text = stringResource(R.string.try_again), onClick = onShareLocation)
+                    WonderTextButton(text = stringResource(R.string.add_place_manually), onClick = onAddManualPlace)
                 }
                 LocationCause.NoFix -> {
                     WonderEmptyState(
@@ -1151,6 +1144,7 @@ private fun noticeMessage(notice: HomeNotice): String = when (notice) {
         when (notice.cause) {
             LocationCause.ServiceDisabled -> R.string.notice_location_off
             LocationCause.PermissionLocked -> R.string.notice_permission_locked
+            LocationCause.PermissionRequestable -> R.string.notice_permission_needed
             else -> R.string.notice_no_fix
         }
     )

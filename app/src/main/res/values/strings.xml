@@ -51,7 +51,8 @@
     <string name="places">Places</string>
 
     <string name="location_needed_title">Location needed</string>
-    <string name="location_needed_desc">Allow location access to load prayer times for your area.</string>
+    <string name="location_needed_desc">Use your GPS location, or add a place manually from the bundled city list — no internet needed, and no permission needed for the manual way.</string>
+    <string name="notice_permission_needed">Location permission is needed to find your place automatically — or add it manually in Places.</string>
     <string name="share_location">Share location</string>
     <string name="location_off_title">Location is off</string>
     <string name="location_off_desc">Location is turned off for this app. Open settings to turn it back on.</string>

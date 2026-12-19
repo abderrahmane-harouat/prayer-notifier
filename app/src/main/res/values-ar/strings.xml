@@ -51,7 +51,8 @@
     <string name="places">الأماكن</string>
 
     <string name="location_needed_title">الموقع مطلوب</string>
-    <string name="location_needed_desc">اسمح بالوصول إلى الموقع لعرض مواقيت الصلاة في منطقتك.</string>
+    <string name="location_needed_desc">استخدم موقع GPS، أو أضف مكانًا يدويًا من قائمة المدن المدمجة — دون حاجة إلى الإنترنت، ودون إذن للطريقة اليدوية.</string>
+    <string name="notice_permission_needed">يلزم إذن الموقع للعثور على مكانك تلقائيًا — أو أضفه يدويًا من «الأماكن».</string>
     <string name="share_location">مشاركة الموقع</string>
     <string name="location_off_title">الموقع متوقف</string>
     <string name="location_off_desc">الوصول إلى الموقع متوقف لهذا التطبيق. افتح الإعدادات لتفعيله من جديد.</string>

@@ -64,7 +64,6 @@ data class HomeUiState(
     val settings: AppSettings = AppSettings(),
     val error: HomeError? = null,
     val savedLocations: List<SavedLocation> = emptyList(),
-    val askForPermission: Boolean = false,
     /** A location fix is in progress (can take a few seconds outdoors). */
     val locating: Boolean = false,
     val notice: HomeNotice? = null
@@ -108,9 +107,8 @@ class HomeViewModel(private val graph: UiGraph) : ViewModel() {
 
     fun retry() = start()
 
-    /** System dialog answered (first-run auto request or tap-initiated). */
+    /** System dialog answered (always tap-initiated; first run shows a choice first). */
     fun onPermissionResult(granted: Boolean, locked: Boolean) {
-        _state.update { it.copy(askForPermission = false) }
         if (granted) {
             changePlace { obtainFreshLocation() }
         } else {
@@ -304,7 +302,9 @@ class HomeViewModel(private val graph: UiGraph) : ViewModel() {
             _state.update { it.copy(locating = false) }
             throw e
         } catch (e: LocationException.PermissionDenied) {
-            _state.update { it.copy(loading = false, locating = false, askForPermission = true) }
+            // No instant system dialog: with nothing on screen yet, HomeErrorState
+            // is the first-run choice — GPS (asks then) or manual place entry.
+            fail(LocationCause.PermissionRequestable)
             return
         } catch (e: LocationException.ServiceDisabled) {
             fail(LocationCause.ServiceDisabled)
